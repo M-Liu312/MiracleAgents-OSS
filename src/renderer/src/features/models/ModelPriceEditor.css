@@ -1,0 +1,7 @@
+.team-editor.model-price-editor { width: min(416px, calc(100vw - 36px)); }
+.model-price-editor .team-editor-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.model-price-editor .team-editor-body > div { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.model-price-editor input { font-variant-numeric: tabular-nums; }
+.model-price-editor footer .link-button { margin-right: auto; }
+.team-price-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .8125rem; color: var(--muted); }
+.team-price-notice .link-button { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }

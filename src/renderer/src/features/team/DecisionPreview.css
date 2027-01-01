@@ -1,0 +1,61 @@
+.team-editor.decision-preview {
+  width: min(32rem, calc(100vw - 36px));
+  overflow: hidden;
+}
+.decision-preview[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 56px);
+}
+.decision-preview header h2 { margin-right: auto; }
+.decision-preview header select { width: auto; font-size: .8125rem; padding: 5px 8px; }
+.decision-body {
+  padding: 20px 22px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.decision-body section + section { margin-top: 20px; }
+.decision-body h3, .decision-body li span, .decision-body small {
+  margin: 0;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-weight: 500;
+}
+.decision-answer { padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); }
+.decision-answer p { margin: 5px 0 0; font-size: 1rem; font-weight: 600; }
+.decision-answer :is(p,h3) { white-space: pre-wrap; user-select: text; }
+.decision-value, .decision-edit [role="group"] { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.decision-value > :first-child { flex: 1 1 8rem; min-width: 0; }
+.decision-answer button { font-size: .8125rem; padding: 5px 10px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.decision-answer button:not(.primary) { border-color: transparent; background: var(--surface-raised); }
+.decision-edit { display: grid; gap: 10px; margin-top: 10px; }
+.decision-edit [aria-pressed="true"]:not(.primary) { color: var(--accent); border-color: currentColor; }
+.decision-edit textarea { min-width: 0; width: 100%; max-height: 10rem; resize: vertical; }
+.decision-edit [role="alert"] { color: var(--danger); }
+.decision-answer > small { display: block; margin-top: 6px; }
+.decision-body ul { list-style: none; padding: 0; margin: 4px 0 0; }
+.decision-body li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 8px 0;
+}
+.decision-body li + li { border-top: 1px solid var(--border); }
+.decision-body li b {
+  text-align: center;
+  background: var(--surface-soft);
+  font-variant-numeric: tabular-nums;
+  font-size: .75rem;
+  line-height: 24px;
+  border-radius: 50%;
+}
+.decision-body small { display: block; margin-top: 4px; }
+.decision-body li span { max-width: 10em; }
+@media (prefers-reduced-motion: no-preference) {
+  .decision-preview[open] { animation: reveal-decision .16s ease-out; }
+  @keyframes reveal-decision { from { opacity: 0; transform: translateY(4px); } }
+}

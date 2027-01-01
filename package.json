@@ -1,0 +1,112 @@
+{
+  "name": "miracleagents",
+  "productName": "MiracleAgents NG",
+  "version": "0.7.3",
+  "private": true,
+  "description": "A desktop workspace for multi-agent collaboration, tool approvals, and verifiable project deliverables.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:renderer": "tsc --noEmit -p tsconfig.json && vite build",
+    "build": "npm run build:renderer",
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "bench:history": "node scripts/smoke-workspace.cjs --history-bench",
+    "bench:stream": "node scripts/smoke-workspace.cjs --stream-bench",
+    "bench:team-history": "node scripts/smoke-workspace.cjs --team-history-bench",
+    "bench:activity": "node scripts/smoke-workspace.cjs --activity-bench",
+    "bench:team": "node scripts/bench-team.cjs",
+    "bench:team-store": "node scripts/bench-team-store.cjs",
+    "bench:attachments": "node scripts/bench-attachments.cjs",
+    "bench:context": "node scripts/bench-context-budget.cjs",
+    "bench:usage": "node scripts/bench-usage-store.cjs",
+    "check:paths": "node scripts/check-portable-paths.mjs",
+    "check:package": "node scripts/check-packaged-paths.cjs",
+    "runtime:stage": "node scripts/stage-metabot-runtime.cjs",
+    "verify": "npm test && npm run build:renderer && npm run check:paths",
+    "verify:desktop": "npm run verify && node scripts/smoke-workspace.cjs",
+    "dist:win": "npm run verify && npm run runtime:stage && electron-builder --win nsis && npm run check:package",
+    "dist:mac:arm64": "npm run verify && npm run runtime:stage && electron-builder --mac dmg zip --arm64",
+    "dist:dir": "npm run verify && npm run runtime:stage && electron-builder --win dir && npm run check:package"
+  },
+  "author": "MiracleAgents",
+  "license": "MIT",
+  "dependencies": {
+    "@tanstack/react-query": "^5.62.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  },
+  "build": {
+    "appId": "com.miracleagents.ng",
+    "productName": "MiracleAgents NG",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "dist/**/*",
+      "package.json"
+    ],
+    "afterPack": "scripts/pack-metabot-runtime.cjs",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "MiracleAgents-NG-${version}-setup.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "MiracleAgents-NG-${version}-arm64.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "dmg": {
+      "artifactName": "MiracleAgents-NG-${version}-arm64.${ext}"
+    },
+    "nsis": {
+      "include": "build/installer.nsh",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MiracleAgents NG"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/M-Liu312/MiracleAgents-OSS.git"
+  }
+}

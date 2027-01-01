@@ -1,0 +1,41 @@
+.split-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.split-pane > :first-child, .split-pane > :last-child {
+  min-width: 0;
+  min-height: 0;
+}
+.split-pane:not([data-collapsed]) > :first-child { flex: 0 0 var(--split-size); }
+.split-pane:not([data-collapsed]) > :last-child { flex: 1 1 0; }
+.split-handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  touch-action: none;
+  user-select: none;
+  border-radius: 6px;
+}
+.split-handle[aria-orientation="horizontal"] { height: 12px; cursor: row-resize; }
+.split-handle[aria-orientation="vertical"] { width: 12px; cursor: col-resize; }
+.split-handle span {
+  background: var(--border-strong);
+  border-radius: 3px;
+  transition: background var(--motion-fast);
+}
+.split-handle[aria-orientation="horizontal"] span { width: 32px; height: 3px; }
+.split-handle[aria-orientation="vertical"] span { height: 32px; width: 3px; }
+.split-handle:is(:hover, :focus-visible, :active) span { background: var(--accent); }
+
+/* 扩大触摸命中区，保持原有分栏比例和视觉宽度。 */
+@media (any-pointer: coarse), (pointer: coarse) {
+  .split-handle { position: relative; z-index: 1; }
+  .column-resizer::before, .split-handle::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+  }
+  .split-handle[aria-orientation="horizontal"]::before { inset: -6px 0; }
+}

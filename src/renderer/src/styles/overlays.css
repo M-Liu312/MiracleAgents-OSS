@@ -1,0 +1,128 @@
+/* 所有浮层共用同一套边缘和材质，浮层尺寸由各自的内容决定。 */
+dialog, .add-menu-popover {
+  background: var(--panel-frost);
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 22px;
+  box-shadow: var(--glass-rim), var(--shadow);
+  overscroll-behavior: contain;
+}
+dialog { backdrop-filter: blur(24px) saturate(1.25); }
+dialog::backdrop { background: rgb(10 14 22 / .27); backdrop-filter: blur(5px); }
+dialog h2 { font-size: 1.125rem; line-height: 1.45; letter-spacing: -.02em; }
+dialog header > button[aria-label="关闭"] {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+dialog header > button[aria-label="关闭"]:hover:not(:disabled) { color: var(--text); background: var(--border-strong); }
+.add-menu-popover { border-radius: 16px; }
+.action-dialog {
+  width: min(390px, calc(100vw - 40px));
+  max-height: 85vh;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.action-dialog header, .action-dialog footer { display: flex; align-items: center; gap: 10px; }
+.action-dialog header svg { color: var(--muted); flex: none; }
+.action-dialog h2 { font-size: 1.0625rem; font-weight: 630; line-height: 1.45; }
+.action-dialog p { margin-top: 12px; color: var(--muted); line-height: 1.65; white-space: pre-wrap; }
+.action-dialog footer { margin-top: 22px; justify-content: flex-end; }
+.action-dialog button { min-width: 78px; }
+dialog footer button { border-radius: 12px; min-height: 34px; }
+dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 保留原生选择、搜索与键盘行为，同时让选项层跟随应用主题。 */
+@supports (appearance: base-select) {
+  select:not([multiple]), select::picker(select) { appearance: base-select; }
+  select:not([multiple]) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  select::picker-icon {
+    content: "";
+    align-self: center;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin: -3px 3px 0 auto;
+    border-right: 1.4px solid var(--muted);
+    border-bottom: 1.4px solid var(--muted);
+    transform: rotate(45deg);
+  }
+  select::picker(select) {
+    width: max-content;
+    min-width: anchor-size(width);
+    max-width: min(32rem, calc(100vw - 24px));
+    max-height: min(22rem, 60vh);
+    margin-block: 5px;
+    padding: 5px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background: var(--panel-frost);
+    backdrop-filter: blur(24px) saturate(1.25);
+    color: var(--text);
+    box-shadow: var(--glass-rim), var(--glass-shadow), var(--shadow);
+    font-size: .8125rem;
+    font-weight: 450;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 35px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    color: var(--text);
+    background: transparent;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  select option:checked { background: var(--accent-soft); color: var(--glass-ink); font-weight: 600; }
+  select option::checkmark { order: 1; margin-inline-start: auto; color: var(--accent); }
+  select option:is(:hover, :focus-visible):enabled {
+    background: color-mix(in srgb, var(--accent) 15%, var(--surface-raised));
+    outline: none;
+  }
+  select option:disabled { color: var(--faint); cursor: default; }
+  .task-mode option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1rem;
+    gap: 2px 20px;
+    padding: 9px 13px;
+    font-weight: 580;
+  }
+  .task-mode option::after {
+    content: attr(data-hint);
+    grid-column: 1;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 400;
+  }
+  .task-mode option::checkmark { grid-column: 2; grid-row: 1 / 3; }
+  .task-mode select::picker(select) { min-width: 15rem; }
+  .task-mode:has(select:open), .task-scope:has(select:open) {
+    background: var(--accent-soft);
+    color: var(--glass-ink);
+    box-shadow: var(--glass-rim);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open], .add-menu-popover, select:open::picker(select) { animation: overlay-in var(--motion-fast) var(--ease-out); }
+  @keyframes overlay-in { from { opacity: 0; transform: scale(.985); } }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  dialog, dialog::backdrop, select::picker(select) { backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  dialog, select::picker(select) { border-color: CanvasText; }
+  select option:checked { outline: 1px solid Highlight; }
+}

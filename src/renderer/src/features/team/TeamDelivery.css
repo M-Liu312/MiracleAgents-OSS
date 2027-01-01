@@ -1,0 +1,82 @@
+.team-editor.team-delivery {
+  width: min(58rem, calc(100vw - 40px));
+  overflow: hidden;
+}
+.team-delivery[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 64px);
+}
+.team-delivery header :is(h2, .status-pill) { flex: none; }
+.delivery-goal {
+  margin-right: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: .8125rem;
+}
+.delivery-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 35%);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.delivery-body section {
+  padding: 22px 24px 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.delivery-body section:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.delivery-body .delivery-evidence {
+  border-left: 1px solid var(--border);
+  background: var(--surface-soft);
+  font-size: .8125rem;
+  color: var(--muted);
+}
+.delivery-evidence h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 0 0 14px;
+  font-size: .875rem;
+  color: var(--text);
+}
+.delivery-evidence h3 span { color: var(--muted); font-size: .75rem; font-weight: 400; }
+.delivery-step + .delivery-step { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.delivery-step p { margin: 3px 0 0; }
+.delivery-step button {
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  padding: 3px 0;
+  font-size: inherit;
+}
+.delivery-step button:hover { text-decoration: underline; }
+.delivery-step-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  text-align: left;
+  font-weight: 600;
+}
+.delivery-step-link svg { flex: none; }
+.delivery-step code { color: var(--text); white-space: pre-wrap; margin-right: 8px; }
+.delivery-warning { color: var(--warning); }
+.delivery-state[data-status="passed"] { color: var(--success); }
+.delivery-state[data-status="failed"] { color: var(--danger); }
+@media (max-width: 46rem) {
+  .delivery-body { display: block; overflow-y: auto; }
+  .delivery-body section { overflow: visible; padding: 16px 20px; }
+  .delivery-body .delivery-evidence { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-delivery[open] { animation: reveal-decision .16s ease-out; }
+}

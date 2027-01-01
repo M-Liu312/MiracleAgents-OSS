@@ -1,0 +1,74 @@
+.team-monitor-board {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 40px;
+}
+.team-monitor-board:has([aria-expanded="true"]) {
+  min-height: 76px;
+}
+.team-monitor-board button {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.team-monitor-board button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.team-monitor-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: .6875rem;
+}
+.team-monitor-toggle strong {
+  margin-right: auto;
+  color: var(--text);
+  font-size: .75rem;
+}
+.team-monitor-toggle svg {
+  flex: none;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.team-monitor-toggle[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.team-side-monitor-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+.team-monitor-row {
+  display: grid;
+  grid-template-columns: 1.4em fit-content(32%) minmax(0, 1fr) fit-content(34%);
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+  font-size: .75rem;
+}
+.team-monitor-row > *,
+.team-monitor-toggle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.team-monitor-row b { font-weight: 600; }
+.team-monitor-row[aria-current="step"] { background: var(--accent-soft); }
+.parallel-index, .parallel-task, .parallel-status { color: var(--muted); }
+.parallel-index { text-align: center; }
+.parallel-index, .parallel-status { font-size: .6875rem; }
+.team-monitor-row[data-status="running"] .parallel-status { color: var(--accent); }
+.team-monitor-row[data-status="completed"] .parallel-status { color: var(--success); }
+.team-monitor-row[data-status="failed"] .parallel-status { color: var(--danger); }
+.team-monitor-row:is([data-status="interrupted"], [data-status="waiting"]) .parallel-status { color: var(--warning); }

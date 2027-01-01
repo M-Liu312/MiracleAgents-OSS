@@ -1,0 +1,353 @@
+.execution-graph {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+.graph-overview {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.graph-overview span, .step-model, .step-links > span { color: var(--muted); }
+.graph-status-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.step-coordinator { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.graph-overview > :not(.step-coordinator) { flex: none; }
+.graph-overview:has(.step-outcomes) { flex-wrap: wrap; gap: 6px 10px; }
+.graph-overview .step-outcomes { max-width: 100%; }
+.graph-follow, .step-links button, .graph-resume-link, .step-check-operation {
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  padding: 3px 5px;
+  border-radius: 6px;
+  text-align: left;
+}
+.graph-switch { --count: 2; width: 9rem; margin-left: auto; }
+.graph-switch:has(button:nth-child(3)) { --count: 3; width: 12rem; }
+.goal-list { display: grid; padding: 2px; gap: 3px; }
+.goal-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+}
+.goal-list button:hover { background: var(--surface-soft); }
+.goal-list button[aria-pressed="true"] { background: var(--accent-soft); }
+.goal-list .step-number { grid-row: 1 / 3; width: 1.35rem; }
+.goal-title {
+  font-size: .8125rem;
+  font-weight: 550;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goal-member, .goal-people, .goal-step { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
+.goal-member { grid-column: 2 / -1; }
+.goal-step {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.goal-step > span { flex-basis: 100%; text-wrap: balance; }
+.goal-step button {
+  padding: 4px 0;
+  border: none;
+  color: var(--accent);
+  background: transparent;
+}
+.goal-step button:hover { text-decoration: underline; }
+.step-outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.step-outcomes button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.step-outcomes button:hover { text-decoration: underline; }
+.step-outcomes span {
+  max-height: 3em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.split-pane.graph-body {
+  flex-direction: row;
+  flex: 1;
+}
+.graph-steps { overflow: hidden; container: chart / size; }
+.graph-detail, .graph-viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.graph-viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+}
+.graph-viewport.flow {
+  display: flex;
+  padding: 16px 10px 10px;
+  background: radial-gradient(circle, var(--border) .8px, transparent 1px) center / 14px 14px;
+  background-color: color-mix(in srgb, var(--surface-soft) 42%, transparent);
+}
+.graph-paths button {
+  --step-color: var(--muted);
+  text-align: left;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.graph-paths button[data-status="completed"] { --step-color: var(--success); }
+.graph-paths button[data-status="running"] { --step-color: var(--accent); }
+.graph-paths button[data-status="failed"] { --step-color: var(--danger); }
+.graph-paths button:is([data-status="interrupted"], [data-status="waiting"]) { --step-color: var(--warning); }
+.flow-canvas {
+  position: relative;
+  width: clamp(calc(var(--flow-width) * 1rem / 22), 100%, calc(var(--flow-width) * 1rem / 15));
+  height: calc(var(--flow-height) * 1rem);
+  flex: none;
+  margin: auto;
+}
+.step-connections {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.step-connections path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--muted) 65%, transparent);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+.step-connections path.connected, .step-connections path[data-active] { stroke: var(--accent); }
+.step-direction {
+  opacity: 0;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  offset-anchor: 0 0;
+  offset-rotate: auto;
+}
+.flow-canvas button {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 7px;
+  padding: .5rem;
+  border-radius: 12px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 2px 5px rgb(0 0 0 / .045);
+  scroll-margin: 8px;
+}
+.flow-canvas button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-solid));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.flow-canvas button:hover:not(:disabled) { border-color: var(--accent); }
+.flow-canvas strong, .step-state-label, .step-task, .gantt-name strong, .gantt-duration {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step-number {
+  display: grid;
+  position: relative;
+  place-items: center;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--step-color) 12%, transparent);
+  color: var(--step-color);
+  font-weight: 650;
+}
+.step-task { grid-column: 1 / -1; color: var(--muted); }
+.flow-canvas [data-live] .step-number {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.step-state-label { max-width: 5em; color: var(--step-color); font-size: .6875rem; }
+@container chart (height < 11rem) {
+  .flow-canvas { height: calc(var(--flow-height) * .62rem); }
+  .flow-canvas button { padding-block: 2px; }
+  .flow-canvas .step-task { display: none; }
+}
+@container chart (height < 11rem) and (width < 32rem) {
+  .flow-canvas { width: max(100%, calc(var(--flow-width) * 1rem / 24)); }
+  .flow-canvas button {
+    grid-template-columns: 1.35rem minmax(0, 1fr);
+    gap: 0 6px;
+    line-height: 1.2;
+    padding: 2px 6px;
+  }
+  .flow-canvas .step-number { grid-row: 1 / 3; }
+  .flow-canvas .step-state-label { max-width: 100%; }
+}
+.gantt-chart {
+  min-width: 18rem;
+  font-variant-numeric: tabular-nums;
+  --columns: minmax(5.75rem, 28%) minmax(0, 1fr) 3.6rem;
+}
+.gantt-axis, .gantt-chart button {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  padding-inline: 6px;
+}
+.gantt-axis {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 5px;
+  background: var(--surface-solid);
+  color: var(--muted);
+  font-size: .6875rem;
+}
+.gantt-axis > div { display: flex; justify-content: space-between; }
+.gantt-chart button {
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  padding-block: 0;
+  min-height: 3rem;
+  scroll-margin-top: 1.75rem;
+}
+.gantt-chart button[aria-pressed="true"] { background: var(--accent-soft); }
+.gantt-name { display: grid; line-height: 1.4; gap: 1px; }
+.gantt-name .step-state-label { max-width: 100%; }
+.gantt-track {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  position: relative;
+  border-right: 1px solid var(--border);
+  background: linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / 25% 100%;
+}
+.gantt-bar {
+  position: absolute;
+  min-width: 2px;
+  height: .875rem;
+  border-radius: 5px;
+  background: var(--step-color);
+  opacity: .78;
+}
+.gantt-bar.delegated, .gantt-bar.linked, .gantt-bar.reassigned { background: var(--muted); }
+.gantt-bar.live { opacity: 1; }
+.gantt-duration { text-align: right; color: var(--step-color); font-size: .6875rem; }
+.gantt-missing { margin: auto; color: var(--muted); font-size: .6875rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .execution-graph[data-visible="true"] [data-live] .step-number::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1.5px solid var(--accent);
+    border-radius: inherit;
+    box-shadow: 0 0 5px var(--accent-soft);
+    animation: step-breathe 2.2s ease-in-out infinite;
+  }
+  .execution-graph[data-visible="true"] .step-connections path[data-active] {
+    stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .execution-graph[data-visible="true"] .step-direction {
+    animation: step-travel 1.6s linear infinite;
+  }
+  .execution-graph[data-visible="true"] [data-live] .gantt-bar.live {
+    background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .42), transparent 65%);
+    background-size: 220% 100%;
+    animation: step-progress 1.8s linear infinite;
+  }
+  @keyframes step-breathe {
+    0%, 100% { transform: scale(.84); opacity: .25; }
+    50% { transform: scale(1.13); opacity: .86; }
+  }
+  @keyframes step-travel {
+    0% { offset-distance: 4%; opacity: 0; }
+    16%, 76% { opacity: 1; }
+    100% { offset-distance: 94%; opacity: 0; }
+  }
+  @keyframes step-progress { from { background-position: 120% 0; } to { background-position: -70% 0; } }
+}
+.graph-detail {
+  padding: 2px 8px 8px;
+  overflow-wrap: anywhere;
+}
+.step-model { display: block; margin-top: 2px; font-size: .75rem; }
+.graph-detail:focus-visible, .graph-detail .team-verification:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.graph-detail p { margin: 8px 0; white-space: pre-wrap; }
+.graph-detail summary { cursor: pointer; color: var(--accent); padding-block: 5px; }
+.step-error { color: var(--danger); }
+.step-current { color: var(--accent); }
+.step-current[data-status="waiting"] { color: var(--warning); }
+.step-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+.step-links button { max-width: 100%; overflow-wrap: anywhere; }
+.step-links button:hover, .graph-resume-link:hover, .step-check-operation:hover { text-decoration: underline; }
+.step-cause {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--danger);
+  font-size: inherit;
+}
+.step-impact { align-items: start; flex-direction: column; }
+.step-impact button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.execution-graph :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .graph-detail { animation: step-reveal .16s ease-out; }
+  @keyframes step-reveal { from { opacity: 0; transform: translateY(3px); } }
+}
+@container (width < 42rem) {
+  .step-coordinator { display: none; }
+  .graph-overview { gap: 6px; flex-wrap: wrap; }
+  .goal-detail p { margin-block: 4px; }
+  .goal-detail .team-verification { margin-top: 4px; padding-top: 4px; gap: 2px; }
+  .goal-detail .goal-step { margin-top: 6px; }
+}
+@container (width < 32rem) {
+  .split-pane.graph-body { flex-direction: column; }
+  .graph-detail { padding: 4px 6px 8px; }
+  .graph-overview > span { display: none; }
+}
